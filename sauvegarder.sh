@@ -1,8 +1,12 @@
 #!/bin/bash
 
+SOURCE="$1";
+DESTINATION="$2";
 CURRENT_DATE=$(date +%d-%m-%Y);
-REMOTE_HOST=$(echo "$2" | cut -d ':' -f 1);
-REMOTE_DIR_PATH=$(echo "$2" | cut -d ':' -f 2);
+# in the two lines below, i'm using parametre expansion; very nice & powerful
+REMOTE_HOST="${DESTINATION%:*}";
+REMOTE_DIR_PATH=${DESTINATION##*:};
+RUN_COMMAND=$(which rsync);
 
 if [ $# -lt 2 ]
 then
@@ -10,63 +14,28 @@ then
   echo "This script needs at least 2 arguements";
   exit 1;
 fi
-
-if ! command -v rsync &> /dev/null
-then
-  echo "This script requires rsync to be installed";
-  echo "Please use your distribution's package manager to install";
-  exit 2;
-fi
-
-# create log file
-test -d "$1/logs" || { mkdir -p "$1/logs" && touch "$1/logs/backup_$CURRENT_DATE.log"; }
-# if [ ! -d "$1/logs" ]
-# then
-#   mkdir -p "$1/logs" && touch "$1/logs/backup_$CURRENT_DATE.log";
-# fi
-
-if [[ "$2" == *":"* ]]
+command -v rsync &> /dev/null || echo "You need to install rsync to run this script";
+test -d "$SOURCE/logs" || { mkdir -p "$SOURCE/logs" && touch "$SOURCE/logs/backup_$CURRENT_DATE.log"; }
+if [[ "$DESTINATION" == *":"* ]]
 then
   ssh "$REMOTE_HOST" <<"EOF"
-    test -d "$2" || mkdir -p "$REMOTE_DIR_PATH";
+    test -d "$DESTINATION" || mkdir -p "$REMOTE_DIR_PATH";
 EOF
   RSYNC_OPTIONS=(--archive --verbose --delete --backup --backup-dir=$REMOTE_DIR_PATH/backup/$CURRENT_DATE --exclude=logs);
 else
   echo "Attempting to make directory";
-  test -d "$2" || mkdir -p "$2";
-  # if [ ! -d "$2" ]
-  # then
-  #   echo "Making directory";
-  #   mkdir -p "$2";
-  # fi
+  test -d "$DESTINATION" || mkdir -p "$DESTINATION";
   RSYNC_OPTIONS=(--archive --verbose --delete --backup --backup-dir=$2/backup/$CURRENT_DATE --exclude=logs);
 fi
-
 echo "Creating excludes list file if it doesn't exist";
 test -f /tmp/sauvegarder_excludes.txt || touch /tmp/sauvegarder_excludes.txt;
-# if [ ! -f /tmp/sauvegarder_excludes.txt ]
-# then
-#   echo "Excludes list file not found";
-#   echo "Attempting to create one";
-#   touch /tmp/sauvegarder_excludes.txt;
-# fi
-
 echo "Finding node_modules directories...";
 echo "node_modules" 1> /tmp/sauvegarder_excludes.txt;
 echo "Ignoring the node_modules directories";
 RSYNC_OPTIONS+=(--exclude-from=/tmp/sauvegarder_excludes.txt);
-
 test "$3" = "--test" && RSYNC_OPTIONS+=(--dry-run);
-
-# if [[ -n "$3" && "$3" == "--test" ]]
-# then
-#   echo "$3";
-#   RSYNC_OPTIONS+=(--dry-run);
-# fi
-
 echo "${RSYNC_OPTIONS[@]}";
-$(which rsync) "$1" "$2" "${RSYNC_OPTIONS[@]}" >>"$1/logs/backup_$CURRENT_DATE.log";
-
+$RUN_COMMAND "$SOURCE" "$DESTINATION" "${RSYNC_OPTIONS[@]}" >>"$SOURCE/logs/backup_$CURRENT_DATE.log";
 truncate -s 0 /tmp/sauvegarder_excludes.txt;
 
 # Attention
