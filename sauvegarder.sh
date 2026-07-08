@@ -23,15 +23,12 @@ function verify_command () {
   command -v rsync &> /dev/null || echo "You need to install rsync to run this script";
 }
 
+# rename function, as it does more than just create logs
 function create_logs() {
   test -d "$SOURCE/logs" || { mkdir -p "$SOURCE/logs" && touch "$SOURCE/logs/backup_$CURRENT_DATE.log"; }
   if [[ "$DESTINATION" == *":"* ]]
   then
     ssh "$REMOTE_HOST" "test -d '$REMOTE_DIR_PATH' || mkdir -p '$REMOTE_DIR_PATH'";
-    # for some reason "$HOME does not work when transfering to remote due to permissons"
-    # although this is not ideal, the ~ that signifies the same thing works well
-    # therefore i'm using this if clause to differentiate between the two
-    # it's not too bad. we move
     RSYNC_OPTIONS+=(--backup-dir=~/.backups/$CURRENT_DATE);
   else
     test -d "$REMOTE_DIR_PATH" || mkdir -p "$REMOTE_DIR_PATH";
