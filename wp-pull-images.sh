@@ -7,7 +7,7 @@ SERVER_HOST="$(terminus connection:info "$SITE"."$ENVIRONMENT" --fields=sftp_hos
 #SERVER_PATH="code/wp-content/uploads"
 SERVER_PATH="files"
 SRC="$SERVER_USERNAME@$SERVER_HOST:$SERVER_PATH/"
-DEST="$HOME/Sites/${3:-su}/wp-content"
+DEST="$HOME/Sites/${3:-su}/wp-content/uploads"
 
 function fail {
   printf '%s\n' "$1" 1>&2 ## Send message to stderr.
