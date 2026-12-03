@@ -5,7 +5,7 @@
 # todo: automagically pull killian's changes from git if needed
 # rename the directory, after pulling, and adjust it's location (~/web_development/su/map)
 # add a testing (--dry-run) feature
-# add error handling
+# add error handling (check for existent of map directory under su/web_development, rsync, rsyncy, etc)
 
 SITE="${1:-su-edu}"
 ENVIRONMENT="${2:-live}"
