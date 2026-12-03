@@ -4,8 +4,9 @@ SITE="${1:-su-edu}"
 ENVIRONMENT="${2:-live}"
 SERVER_USERNAME="$(terminus connection:info "$SITE"."$ENVIRONMENT" --fields=sftp_username --format=string)"
 SERVER_HOST="$(terminus connection:info "$SITE"."$ENVIRONMENT" --fields=sftp_host --format=string)"
-SERVER_PATH="code/wp-content/uploads"
-SRC="$SERVER_USERNAME@$SERVER_HOST:$SERVER_PATH"
+#SERVER_PATH="code/wp-content/uploads"
+SERVER_PATH="files"
+SRC="$SERVER_USERNAME@$SERVER_HOST:$SERVER_PATH/"
 DEST="$HOME/Sites/${3:-su}/wp-content"
 
 function fail {
