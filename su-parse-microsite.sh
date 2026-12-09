@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # verify that the site exists on the internet
-if ! command -v http || ! command -v https || ! command -v httpie; then
+if ! command -v http &> /dev/null || ! command -v https &> /dev/null || ! command -v httpie &> /dev/null; then
   echo "http(s) and httpie are not downloaded..."
   echo "checking for curl"
   if ! command -v curl; then
@@ -13,14 +13,11 @@ if ! command -v http || ! command -v https || ! command -v httpie; then
   fi
 fi
 
-if ! command -v httrack; then
+if ! command -v httrack &> /dev/null; then
   echo "httrack is not installed..."
   echo "download and try again..."
   exit 1
 fi
-
-# HTTP_CMD=$(https --headers www.su.edu | grep "200 OK")
-# CURL_CMD=$(curl -I https://www.su.edu | grep "HTTP/2 200")
 
 if ! HTTP_CMD=$(https --headers www.su.edu | grep "200 OK") || ! CURL_CMD=$(curl -I https://www.su.edu | grep "HTTP/2 200"); then
   echo "command failed"
@@ -71,7 +68,6 @@ echo "accessing the docs directory in the su repo..."
 cd "$HOME/Sites/su/docs" || exit 1
 
 # removing files not needed & appropriately renaming files post-transfer
-
 rm gtm*.html
 rm index-5.html
 [[ ! -f $HOME/Sites/su/docs/index.html ]] && mv "$HOME/Sites/su/docs/index-2.html" "$HOME/Sites/su/docs/index.html"
