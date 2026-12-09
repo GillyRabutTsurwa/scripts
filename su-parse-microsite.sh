@@ -79,14 +79,10 @@ rm index-5.html
 [[ ! -f $HOME/Sites/su/docs/emergency.html ]] && mv "$HOME/Sites/su/docs/index-4.html" "$HOME/Sites/su/docs/emergency.html"
 
 # changing the link for the header logo on each page
-find "$HOME/Sites/su/docs" -type f -name "*.html" -exec bash -c '
-  for current_file do
-    echo "Giving the header the correct link for $current_file"
-
-    sed -i "" "/https:\/\/www\.su\.edu/ {
-      /wp-block-site-logo/ s#https://www.su.edu/#./#
-    }" "$current_file"
-  done' _ {} +
+find "$HOME/Sites/su/docs" -type f -name "*.html" -exec sed -i "" \
+  "/https:\/\/www\.su\.edu/ {
+    /wp-block-site-logo/ s#https://www.su.edu/#./#
+  }" {} +
 
 find "$HOME/Sites/su/docs" -type f -name "*.html" -exec sed -i "" "s/index-2.html/index.html/g; s/index-3.html/aos.html/g; s/index-4.html/emergency.html/g;" {} +
 
