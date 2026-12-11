@@ -1,5 +1,9 @@
 #!/bin/bash
 
+SITE_PATH_SRC="$HOME/web_development/su/micro_httrack"
+SITE_REPO_PATH="$HOME/Sites/su"
+SITE_PATH_DEST="$SITE_REPO_PATH/docs"
+
 # verify that the site exists on the internet
 if ! command -v http &> /dev/null || ! command -v https &> /dev/null || ! command -v httpie &> /dev/null; then
   echo "http(s) and httpie are not downloaded..."
@@ -35,7 +39,7 @@ if httrack "https://www.su.edu/homepage/alt-homepage" \
   "https://www.su.edu/homepage/alt-homepage/emergency-updates" \
   --index 0 \
   --structure 1004 \
-  --path "$HOME/web_development/su/micro_httrack" \
+  --path "$SITE_PATH_SRC" \
   "+*.jpg" \
   "+*.jpeg" \
   "+*.png" \
@@ -52,11 +56,11 @@ else
   exit 1
 fi
 
-if rsync --archive --verbose --delete --checksum "$HOME/web_development/su/micro_httrack/" "$HOME/Sites/su/docs"; then
+if rsync --archive --verbose --delete --checksum "$SITE_PATH_SRC/" "$SITE_PATH_DEST"; then
   echo "file transfer successful"
   echo "some changes may be need to be pushed by git..."
   echo "running git status..."
-  git -C "$HOME/Sites/su" status
+  git -C "$SITE_REPO_PATH" status
 else
   echo "file transfer failed"
   echo "Running git status..."
@@ -65,14 +69,14 @@ else
 fi
 
 echo "accessing the docs directory in the su repo..."
-cd "$HOME/Sites/su/docs" || exit 1
+cd "$SITE_PATH_DEST" || exit 1
 
 # removing files not needed & appropriately renaming files post-transfer
 rm gtm*.html
 rm index-5.html
-[[ ! -f $HOME/Sites/su/docs/index.html ]] && mv "$HOME/Sites/su/docs/index-2.html" "$HOME/Sites/su/docs/index.html"
-[[ ! -f $HOME/Sites/su/docs/aos.html ]] && mv "$HOME/Sites/su/docs/index-3.html" "$HOME/Sites/su/docs/aos.html"
-[[ ! -f $HOME/Sites/su/docs/emergency.html ]] && mv "$HOME/Sites/su/docs/index-4.html" "$HOME/Sites/su/docs/emergency.html"
+[[ ! -f "$SITE_PATH_DEST/index.html" ]] && mv "$HOME/Sites/su/docs/index-2.html" "$SITE_PATH_DEST/index.html"
+[[ ! -f "$SITE_PATH_DEST/aos.html" ]] && mv "$HOME/Sites/su/docs/index-3.html" "$SITE_PATH_DEST/aos.html"
+[[ ! -f "$SITE_PATH_DEST/emergency.html" ]] && mv "$HOME/Sites/su/docs/index-4.html" "$SITE_PATH_DEST/emergency.html"
 
 # changing the link for the header logo on each page
 find "$HOME/Sites/su/docs" -type f -name "*.html" -exec sed -i "" \
@@ -80,11 +84,11 @@ find "$HOME/Sites/su/docs" -type f -name "*.html" -exec sed -i "" \
     /wp-block-site-logo/ s#https://www.su.edu/#./#
   }" {} +
 
-find "$HOME/Sites/su/docs" -type f -name "*.html" -exec sed -i "" "s/index-2.html/index.html/g; s/index-3.html/aos.html/g; s/index-4.html/emergency.html/g;" {} +
+find "$SITE_PATH_DEST" -type f -name "*.html" -exec sed -i "" "s/index-2.html/index.html/g; s/index-3.html/aos.html/g; s/index-4.html/emergency.html/g;" {} +
 
 sed -i "" "/Explore/ {
   /wp-element-button/ s#index-5.html#aos#
-}" "$HOME/Sites/su/docs/index.html"
+}" "$SITE_PATH_DEST/index.html"
 
 # httrack "https:// ww.su.edu/homepage/alt-homepage" \
 #   "https://www.su.edu/homepage/alt-homepage/aos" \

@@ -2,3 +2,6 @@ logs
 # juste pour le moment
 su.*.sh
 sync-*.sh
+######################
+jayden-su-mirror.sh
+script.sh
